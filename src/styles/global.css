@@ -1,0 +1,379 @@
+/* -------------------------------------------------------------- tokens ---
+ * The DARK values equal the site's original colors, so the dark theme is
+ * byte-for-byte unchanged. Light overrides live in [data-theme="light"] and
+ * the prefers-color-scheme fallback. Code/terminal panels carry .code-dark,
+ * which re-pins the dark values locally so they stay dark in BOTH themes.
+ * ------------------------------------------------------------------------- */
+:root {
+  /* brand (theme-agnostic) */
+  --zx-accent: #ff8a5c;
+  --zx-accent2: #ff5c8a;
+  --zx-emerald: #7cf2b0;
+  --zx-display: 'Space Grotesk', sans-serif;
+  --zx-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --zx-mono: 'IBM Plex Mono', monospace;
+  --mx: 50vw;
+  --my: 12vh;
+
+  color-scheme: dark;
+
+  /* text */
+  --text: #e9ebf2;
+  --text-soft: #c3c8d6;
+  --text-dim: #9aa1b5;
+  --text-mute: #8890a4;
+  --text-faint: #6f778c;
+
+  /* surfaces */
+  --bg: #050609;
+  --bg-deep: #0a0d16;
+  --panel: rgba(9, 11, 18, .6);
+  --panel-2: rgba(9, 11, 18, .5);
+  --nav-bg: rgba(5, 6, 9, .72);
+  --footer-bg: rgba(5, 6, 9, .5);
+  --fill: rgba(255, 255, 255, .03);
+  --fill-2: rgba(255, 255, 255, .05);
+
+  /* lines */
+  --hairline: rgba(255, 255, 255, .06);
+  --border: rgba(255, 255, 255, .08);
+  --border-strong: rgba(255, 255, 255, .12);
+  --border-hover: rgba(255, 255, 255, .32);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --text: #14161d;
+  --text-soft: #3a4150;
+  --text-dim: #565e70;
+  --text-mute: #5c6478;
+  --text-faint: #6f7689;
+
+  --bg: #eef0f4;
+  --bg-deep: #ffffff;
+  --panel: rgba(255, 255, 255, .75);
+  --panel-2: rgba(255, 255, 255, .6);
+  --nav-bg: rgba(246, 247, 250, .8);
+  --footer-bg: rgba(255, 255, 255, .55);
+  --fill: rgba(20, 30, 60, .03);
+  --fill-2: rgba(20, 30, 60, .06);
+
+  --hairline: rgba(20, 30, 60, .09);
+  --border: rgba(20, 30, 60, .12);
+  --border-strong: rgba(20, 30, 60, .17);
+  --border-hover: rgba(20, 30, 60, .34);
+
+  /* deeper accent so coral TEXT stays legible on light chrome
+   * (neon accent is pinned back inside .code-dark); one generic emerald is
+   * used everywhere in light mode — chrome and code panels alike */
+  --zx-accent: #d24e28;
+  --zx-accent2: #d63f75;
+  --zx-emerald: #10b981;
+}
+
+/* auto-follow the OS when the user hasn't explicitly chosen dark */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --zx-accent: #d24e28;
+    --zx-accent2: #d63f75;
+    --zx-emerald: #10b981;
+    --text: #14161d;
+    --text-soft: #3a4150;
+    --text-dim: #565e70;
+    --text-mute: #5c6478;
+    --text-faint: #6f7689;
+    --bg: #eef0f4;
+    --bg-deep: #ffffff;
+    --panel: rgba(255, 255, 255, .75);
+    --panel-2: rgba(255, 255, 255, .6);
+    --nav-bg: rgba(246, 247, 250, .8);
+    --footer-bg: rgba(255, 255, 255, .55);
+    --fill: rgba(20, 30, 60, .03);
+    --fill-2: rgba(20, 30, 60, .06);
+    --hairline: rgba(20, 30, 60, .09);
+    --border: rgba(20, 30, 60, .12);
+    --border-strong: rgba(20, 30, 60, .17);
+    --border-hover: rgba(20, 30, 60, .34);
+  }
+}
+
+/* code / terminal panels: always dark, in either theme.
+ * `color: var(--text)` is essential — redefining the variable isn't enough,
+ * because descendants otherwise inherit the already-computed light-mode color
+ * from <body>. Setting the property here re-resolves it in the dark scope.
+ * Panel surfaces are opaque so they don't wash out over a light page. */
+.code-dark {
+  color-scheme: dark;
+  color: var(--text);
+  /* keep the neon coral inside code/terminal panels; emerald stays the single
+   * generic green from the active theme (not re-pinned here) so all green reads
+   * the same everywhere within a theme */
+  --zx-accent: #ff8a5c;
+  --zx-accent2: #ff5c8a;
+  --text: #e9ebf2;
+  --text-soft: #c3c8d6;
+  --text-dim: #9aa1b5;
+  --text-mute: #8890a4;
+  --text-faint: #6f778c;
+  --bg: #05070c;
+  --bg-deep: #0a0d16;
+  --panel: #0c0e16;
+  --panel-2: #0a0c12;
+  --fill: rgba(255, 255, 255, .03);
+  --fill-2: rgba(255, 255, 255, .05);
+  --hairline: rgba(255, 255, 255, .06);
+  --border: rgba(255, 255, 255, .08);
+  --border-strong: rgba(255, 255, 255, .12);
+  --border-hover: rgba(255, 255, 255, .32);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--zx-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background .3s ease, color .3s ease;
+}
+
+a {
+  color: var(--zx-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: color-mix(in srgb, var(--zx-accent) 72%, white);
+}
+
+::selection {
+  background: var(--zx-accent);
+  color: #04121a;
+}
+
+/* subtle lift + accent-tinted border for static content cards, so panels feel
+ * responsive to the cursor rather than inert */
+.zx-card-hover {
+  transition: transform .22s cubic-bezier(.2,.7,.2,1), border-color .22s ease, box-shadow .22s ease;
+}
+.zx-card-hover:hover {
+  /* !important: must outrank .reveal.is-in { transform: none }, which ties this
+   * rule's specificity and would otherwise win by source order once revealed */
+  transform: translateY(-3px) !important;
+  border-color: color-mix(in srgb, var(--zx-accent) 32%, var(--border)) !important;
+  box-shadow: 0 16px 36px -20px rgba(0,0,0,.35);
+}
+
+button {
+  font-family: var(--zx-body);
+}
+
+code {
+  font-family: var(--zx-mono);
+}
+
+/* ---- keyframes ---- */
+@keyframes zx-drift {
+  0% { transform: translate(-3%, -2%) scale(1); }
+  50% { transform: translate(3%, 3%) scale(1.14); }
+  100% { transform: translate(-3%, -2%) scale(1); }
+}
+@keyframes zx-drift2 {
+  0% { transform: translate(2%, 1%) scale(1.05); }
+  50% { transform: translate(-3%, -2%) scale(1); }
+  100% { transform: translate(2%, 1%) scale(1.05); }
+}
+@keyframes zx-rise {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes zx-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes zx-pulse {
+  0% { opacity: .35; transform: scale(.8); }
+  50% { opacity: 1; transform: scale(1); }
+  100% { opacity: .35; transform: scale(.8); }
+}
+@keyframes zx-rowin {
+  0% { opacity: 0; transform: translateX(-10px); background: color-mix(in srgb, var(--zx-accent) 14%, transparent); }
+  100% { opacity: 1; transform: translateX(0); background: transparent; }
+}
+@keyframes zx-scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(1500%); }
+}
+@keyframes zx-spin {
+  0% { transform: rotate(45deg) scale(1); }
+  50% { transform: rotate(135deg) scale(.9); }
+  100% { transform: rotate(45deg) scale(1); }
+}
+@keyframes zx-flow {
+  0% { left: -6%; opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { left: 104%; opacity: 0; }
+}
+@keyframes zx-float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+  100% { transform: translateY(0); }
+}
+@keyframes zx-fall {
+  0% { transform: translate(-50%, -6px); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(-50%, 36px); opacity: 0; }
+}
+@keyframes zx-dash {
+  to { stroke-dashoffset: -16; }
+}
+@keyframes zx-hubglow {
+  0%, 100% { opacity: .55; }
+  50% { opacity: .9; }
+}
+.zx-wire { animation: zx-dash 1s linear infinite; }
+@keyframes zx-gridpan {
+  0% { background-position: 0 0; }
+  100% { background-position: 64px 64px; }
+}
+@keyframes zx-shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@keyframes zx-sweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
+@keyframes zx-boltpulse {
+  0%, 100% { opacity: .9; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--zx-accent) 50%, transparent)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 16px color-mix(in srgb, var(--zx-accent) 90%, transparent)); }
+}
+@keyframes zx-colscan {
+  0%, 100% { opacity: 0; }
+  45% { opacity: .72; }
+}
+.zx-logo-scan {
+  opacity: 0;
+  animation: zx-colscan 2.6s ease-in-out infinite;
+}
+
+.zx-rise {
+  animation: zx-rise .8s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+/* reveal-on-scroll primitive */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.zx-status-stack {
+  display: grid;
+  gap: 9px;
+}
+
+.zx-status-row {
+  min-height: 38px;
+  border: 1px solid var(--hairline);
+  border-radius: 9px;
+  background: var(--fill);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 11px;
+  font-family: var(--zx-mono);
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.zx-status-row strong {
+  color: var(--zx-emerald);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* "Outcome" callout in the platform-direction principle rows */
+.zx-outcome-note {
+  align-self: stretch;
+  min-height: 112px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--zx-accent) 7%, transparent), var(--fill));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 22px 24px;
+}
+.zx-outcome-note span {
+  font-family: var(--zx-mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--zx-accent);
+}
+.zx-outcome-note strong {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text);
+}
+.zx-outcome-note strong::before {
+  content: '→ ';
+  color: var(--zx-accent);
+  font-weight: 700;
+}
+
+/* responsive: collapse the heavy multi-column grids on small screens */
+@media (max-width: 900px) {
+  .zx-grid-2,
+  .zx-grid-4,
+  .zx-grid-3,
+  .zx-split,
+  .zx-footer-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .zx-feature-row {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+  .zx-docs-main {
+    grid-template-columns: 1fr !important;
+  }
+  .zx-docs-toc {
+    position: static !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+  }
+  .zx-h1 { font-size: 15vw !important; }
+  .zx-h2 { font-size: 34px !important; }
+  .zx-nav { gap: 16px !important; }
+  .zx-nav-links { order: 3; width: 100%; margin-left: 0 !important; gap: 18px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
